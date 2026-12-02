@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo buscador de recambios</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#14181f;--mute:#5d6675;--line:#dde1e8;--brand:#0f4c81;--brand-ink:#fff;--accent:#e8590c;--ok:#1a7f45;--okbg:#e6f5ec;--warn:#8a5300;--warnbg:#fdf1d8;--bad:#a61b1b;--badbg:#fbe7e7}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:960px;margin:0 auto;padding:0 14px}
+header{background:var(--brand);color:var(--brand-ink)}
+header .wrap{padding-top:14px}
+h1{font-size:1.15rem;margin:0}
+.demo{font-size:.8rem;opacity:.85;margin:2px 0 10px}
+nav{display:flex;gap:4px}
+nav button{background:transparent;color:#fff;border:0;border-radius:8px 8px 0 0;padding:10px 14px;font:inherit;cursor:pointer}
+nav button[aria-current="true"]{background:var(--bg);color:var(--ink);font-weight:600}
+main{padding:14px 0 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:1.05rem;margin:0 0 10px}
+h3{font-size:.95rem;margin:16px 0 6px}
+label{display:block;font-size:.8rem;color:var(--mute);margin-bottom:3px}
+select,input[type=search]{width:100%;font:inherit;padding:11px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+select:disabled{background:#eef0f3;color:#99a}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:11px 14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn.ghost{background:#fff;color:var(--brand)}
+.btn.accent{background:var(--accent);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mycar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.mycar b{display:block;font-size:1.05rem}
+.list{display:grid;grid-template-columns:1fr;gap:10px}
+.prod{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.prod:hover,.prod:focus-visible{border-color:var(--brand)}
+.prod .t{font-weight:600}
+.meta{font-size:.82rem;color:var(--mute);overflow-wrap:anywhere}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.price{font-size:1.15rem;font-weight:700}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:3px 9px}
+.ok{background:var(--okbg);color:var(--ok)}
+.warn{background:var(--warnbg);color:var(--warn)}
+.bad{background:var(--badbg);color:var(--bad)}
+.notice{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:.92rem}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;color:var(--mute);font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0;font-size:.9rem}
+dt{color:var(--mute)}dd{margin:0;overflow-wrap:anywhere}
+textarea{width:100%;font:inherit;font-size:.9rem;border:1px solid var(--line);border-radius:8px;padding:9px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{border-radius:10px;padding:10px;text-align:center;font-size:.8rem}
+.stat b{display:block;font-size:1.5rem}
+.issue{border-left:4px solid var(--warn);background:#fffaf0;border-radius:6px;padding:9px 11px;margin-bottom:8px;font-size:.9rem}
+.issue.err{border-color:var(--bad);background:#fff5f5}
+.issue code{display:block;margin-top:4px;font-size:.82rem;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(min-width:700px){.grid4{grid-template-columns:repeat(4,1fr)}.list{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Buscador de recambios por vehículo</h1>
+    <p class="demo">Demo de prueba con la muestra ficticia del Excel. No se puede comprar.</p>
+    <nav>
+      <button type="button" id="tabShop" aria-current="true">Tienda</button>
+      <button type="button" id="tabImport" aria-current="false">Importar Excel</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="shop">
+    <div id="finder">
+      <div class="card">
+        <h2>Elige tu coche</h2>
+        <div class="grid4">
+          <div><label for="sBrand">Marca</label><select id="sBrand"></select></div>
+          <div><label for="sModel">Modelo</label><select id="sModel"></select></div>
+          <div><label for="sYear">Año</label><select id="sYear"></select></div>
+          <div><label for="sEngine">Motor</label><select id="sEngine"></select></div>
+        </div>
+      </div>
+      <div class="card" id="carBox" hidden></div>
+      <div class="card">
+        <label for="q">O busca por referencia (OEM, fabricante o interna) o por nombre</label>
+        <input type="search" id="q" placeholder="Ej.: OEM-EJ-0003 o FAB-EJ-0011" autocomplete="off">
+      </div>
+      <h2 id="listTitle"></h2>
+      <div class="list" id="list"></div>
+      <div id="listNote"></div>
+    </div>
+    <div id="detail" hidden></div>
+  </section>
+
+  <section id="import" hidden>
+    <div class="card">
+      <h2>Importar o actualizar el catálogo</h2>
+      <p class="meta">Sube el Excel (.xlsx) con las mismas columnas de la muestra. Primero se revisa fila por fila y no se cambia nada hasta que pulses «Aplicar». El archivo se lee en tu propio navegador. En esta demo los cambios se pierden al recargar la página.</p>
+      <input type="file" id="file" accept=".xlsx">
+      <div id="fileMsg" role="status"></div>
+    </div>
+    <div class="card" id="report"></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const SAMPLE = [{"__line": 2, "Referencia interna": "REC-00001", "Referencia fabricante": "FAB-EJ-0001", "Referencia OEM": "OEM-EJ-0001", "Marca recambio": "Marca B", "Descripción": "Pastillas de freno delanteras", "Familia": "Frenado", "Precio PVP con IVA (€)": 49.9, "Stock": 18, "Plazo entrega (días)": 1, "Compatibilidades": "SEAT León III | 2013-2018 | 2.0 TDI; Volkswagen Golf VII | 2013-2019 | 2.0 TDI", "Observaciones": null}, {"__line": 3, "Referencia interna": "REC-00002", "Referencia fabricante": "FAB-EJ-0002", "Referencia OEM": "OEM-EJ-0002", "Marca recambio": "Marca C", "Descripción": "Discos de freno delanteros (juego)", "Familia": "Frenado", "Precio PVP con IVA (€)": 89.5, "Stock": 7, "Plazo entrega (días)": 1, "Compatibilidades": "SEAT León III | 2013-2018 | 1.6 TDI; Audi A3 8V | 2013-2019 | 1.6 TDI", "Observaciones": null}, {"__line": 4, "Referencia interna": "REC-00003", "Referencia fabricante": "FAB-EJ-0003", "Referencia OEM": "OEM-EJ-0003", "Marca recambio": "Marca A", "Descripción": "Filtro de aceite", "Familia": "Filtros", "Precio PVP con IVA (€)": 12.95, "Stock": 35, "Plazo entrega (días)": 1, "Compatibilidades": "Volkswagen Golf VII | 2014-2019 | 1.6 TDI; SEAT León III | 2014-2019 | 1.6 TDI", "Observaciones": null}, {"__line": 5, "Referencia interna": "REC-00004", "Referencia fabricante": "FAB-EJ-0004", "Referencia OEM": "OEM-EJ-0004", "Marca recambio": "Marca B", "Descripción": "Filtro de aire", "Familia": "Filtros", "Precio PVP con IVA (€)": 19.9, "Stock": 21, "Plazo entrega (días)": 1, "Compatibilidades": "Renault Mégane IV | 2016-2020 | 1.5 dCi", "Observaciones": null}, {"__line": 6, "Referencia interna": "REC-00005", "Referencia fabricante": "FAB-EJ-0005", "Referencia OEM": "OEM-EJ-0005", "Marca recambio": "Marca C", "Descripción": "Filtro de habitáculo", "Familia": "Filtros", "Precio PVP con IVA (€)": 16.5, "Stock": 0, "Plazo entrega (días)": 5, "Compatibilidades": "Peugeot 308 II | 2014-2020 | 1.6 BlueHDi", "Observaciones": "Sin stock"}, {"__line": 7, "Referencia interna": "REC-00006", "Referencia fabricante": "FAB-EJ-0006", "Referencia OEM": "OEM-EJ-0006", "Marca recambio": "Marca A", "Descripción": "Juego de bujías", "Familia": "Encendido", "Precio PVP con IVA (€)": 36, "Stock": 12, "Plazo entrega (días)": 1, "Compatibilidades": "Ford Focus III | 2012-2018 | 1.0 EcoBoost", "Observaciones": null}, {"__line": 8, "Referencia interna": "REC-00007", "Referencia fabricante": "FAB-EJ-0007", "Referencia OEM": "OEM-EJ-0007", "Marca recambio": "Marca B", "Descripción": "Amortiguador delantero izquierdo", "Familia": "Suspensión", "Precio PVP con IVA (€)": 78.9, "Stock": 4, "Plazo entrega (días)": 1, "Compatibilidades": "Opel Astra K | 2016-2020 | 1.6 CDTI", "Observaciones": null}, {"__line": 9, "Referencia interna": "REC-00008", "Referencia fabricante": "FAB-EJ-0008", "Referencia OEM": "OEM-EJ-0008", "Marca recambio": "Marca C", "Descripción": "Kit de distribución", "Familia": "Motor", "Precio PVP con IVA (€)": 139.9, "Stock": 6, "Plazo entrega (días)": 1, "Compatibilidades": "Renault Clio IV | 2013-2019 | 1.5 dCi; Dacia Sandero II | 2013-2020 | 1.5 dCi", "Observaciones": null}, {"__line": 10, "Referencia interna": "REC-00009", "Referencia fabricante": "FAB-EJ-0009", "Referencia OEM": "OEM-EJ-0009", "Marca recambio": "Marca A", "Descripción": "Bomba de agua", "Familia": "Refrigeración", "Precio PVP con IVA (€)": 54.75, "Stock": 9, "Plazo entrega (días)": 1, "Compatibilidades": "SEAT Ibiza IV | 2010-2015 | 1.6 TDI", "Observaciones": null}, {"__line": 11, "Referencia interna": "REC-00010", "Referencia fabricante": "FAB-EJ-0010", "Referencia OEM": "OEM-EJ-0010", "Marca recambio": "Marca B", "Descripción": "Sensor ABS delantero", "Familia": "Electricidad", "Precio PVP con IVA (€)": 32.9, "Stock": 8, "Plazo entrega (días)": 1, "Compatibilidades": "BMW Serie 3 F30 | 2012-2018 | 320d", "Observaciones": null}, {"__line": 12, "Referencia interna": "REC-00011", "Referencia fabricante": "FAB-EJ-0011", "Referencia OEM": "OEM-EJ-0011", "Marca recambio": "Marca C", "Descripción": "Kit de embrague", "Familia": "Transmisión", "Precio PVP con IVA (€)": 219, "Stock": 2, "Plazo entrega (días)": 1, "Compatibilidades": "Citroën C4 II | 2011-2018 | 1.6 HDi", "Observaciones": null}, {"__line": 13, "Referencia interna": "REC-00012", "Referencia fabricante": "FAB-EJ-0012", "Referencia OEM": "OEM-EJ-0012", "Marca recambio": "Marca A", "Descripción": "Escobillas limpiaparabrisas (juego)", "Familia": "Visibilidad", "Precio PVP con IVA (€)": 24.9, "Stock": 28, "Plazo entrega (días)": 1, "Compatibilidades": "Toyota Auris II | 2013-2018 | 1.8 Hybrid", "Observaciones": null}, {"__line": 14, "Referencia interna": "REC-00013", "Referencia fabricante": "FAB-EJ-0013", "Referencia OEM": "OEM-EJ-0013", "Marca recambio": "Marca B", "Descripción": "Filtro de combustible", "Familia": "Filtros", "Precio PVP con IVA (€)": 29.9, "Stock": 11, "Plazo entrega (días)": 1, "Compatibilidades": "SEAT León 2016 diésel, Golf 7 TDI", "Observaciones": "Texto libre: requiere normalización"}, {"__line": 15, "Referencia interna": "REC-00014", "Referencia fabricante": "FAB-EJ-0014", "Referencia OEM": "OEM-EJ-0014", "Marca recambio": "Marca C", "Descripción": "Pastillas de freno traseras", "Familia": "Frenado", "Precio PVP con IVA (€)": 35.9, "Stock": 15, "Plazo entrega (días)": 1, "Compatibilidades": "Volkswagen Golf VII | 2015-2019 |", "Observaciones": "Falta motor: revisar"}, {"__line": 16, "Referencia interna": "REC-00015", "Referencia fabricante": "FAB-EJ-0015", "Referencia OEM": null, "Marca recambio": "Marca A", "Descripción": "Soporte de motor", "Familia": "Motor", "Precio PVP con IVA (€)": 65, "Stock": 3, "Plazo entrega (días)": 1, "Compatibilidades": null, "Observaciones": "Sin datos de compatibilidad: revisar"}, {"__line": 17, "Referencia interna": "REC-00016", "Referencia fabricante": "FAB-EJ-0016", "Referencia OEM": "OEM-EJ-0016", "Marca recambio": "Marca B", "Descripción": "Alternador", "Familia": "Electricidad", "Precio PVP con IVA (€)": 189, "Stock": 0, "Plazo entrega (días)": 5, "Compatibilidades": "Fiat 500 | 2008-2015 | 1.2 gasolina", "Observaciones": "Sin stock"}, {"__line": 18, "Referencia interna": "REC-00017", "Referencia fabricante": "FAB-EJ-0017", "Referencia OEM": "OEM-EJ-0017", "Marca recambio": "Marca C", "Descripción": "Rótula de dirección derecha", "Familia": "Dirección", "Precio PVP con IVA (€)": 27.5, "Stock": 17, "Plazo entrega (días)": 1, "Compatibilidades": "Hyundai i30 II | 2012-2017 | 1.6 CRDi", "Observaciones": null}, {"__line": 19, "Referencia interna": "REC-00018", "Referencia fabricante": "FAB-EJ-0018", "Referencia OEM": "OEM-EJ-0018", "Marca recambio": "Marca A", "Descripción": "Sensor de desgaste de pastillas", "Familia": "Frenado", "Precio PVP con IVA (€)": 9.9, "Stock": 30, "Plazo entrega (días)": 1, "Compatibilidades": "Audi A4 B9 | 2016-2020 | 2.0 TDI", "Observaciones": null}];
+
+/* ---------- Importador ---------- */
+const COLS = {ref:"Referencia interna",fab:"Referencia fabricante",oem:"Referencia OEM",brand:"Marca recambio",name:"Descripción",family:"Familia",price:"Precio PVP con IVA (€)",stock:"Stock",lead:"Plazo entrega (días)",compat:"Compatibilidades",notes:"Observaciones"};
+const MAKES = ["Alfa Romeo","Land Rover","Aston Martin","Mercedes Benz"];
+
+const text = v => v === null || v === undefined ? "" : String(v).trim();
+function number(v){
+  if (typeof v === "number") return v;
+  let s = text(v).replace(/[€\s]/g,"");
+  if (s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
+  return s === "" ? NaN : Number(s);
+}
+function splitVehicle(full){
+  const make = MAKES.find(m => full.toLowerCase().startsWith(m.toLowerCase()+" ")) || full.split(/\s+/)[0];
+  const rest = full.slice(make.length).trim().split(/\s+/).filter(Boolean);
+  let gen = "";
+  const last = rest[rest.length-1];
+  if (rest.length > 1 && rest[rest.length-2] !== "Clase" && /^([IVX]+|[A-Z]\d{1,2}|\d[A-Z]|[A-Z])$/.test(last)) gen = rest.pop();
+  return {make, model: rest.join(" "), gen};
+}
+function parseCompat(raw){
+  const fits = [], problems = [];
+  if (!raw) return {fits, problems:["Sin datos de compatibilidad."]};
+  for (const chunk of raw.split(";").map(s => s.trim()).filter(Boolean)){
+    const p = chunk.split("|").map(s => s.trim());
+    if (p.length !== 3){ problems.push("Texto libre: no sigue el formato «modelo | años | motor»."); continue; }
+    const [full, years, engine] = p;
+    const y = years.match(/^(\d{4})\s*[-–]\s*(\d{4})$/);
+    const v = full ? splitVehicle(full) : null;
+    if (!v || !v.model){ problems.push("Falta la marca o el modelo."); continue; }
+    if (!y || +y[1] > +y[2]){ problems.push("El rango de años no es válido."); continue; }
+    if (!engine){ problems.push("Falta el motor."); continue; }
+    fits.push({make:v.make, model:v.model, gen:v.gen, from:+y[1], to:+y[2], engine});
+  }
+  return {fits, problems:[...new Set(problems)]};
+}
+function analyse(rows){
+  const products = [], review = [], rejected = [], warnings = [], seen = new Set();
+  rows.forEach((r, i) => {
+    const line = r.__line || i + 2;
+    const p = {line, ref:text(r[COLS.ref]), fab:text(r[COLS.fab]), oem:text(r[COLS.oem]), brand:text(r[COLS.brand]), name:text(r[COLS.name]), family:text(r[COLS.family]), price:number(r[COLS.price]), stock:number(r[COLS.stock]), lead:number(r[COLS.lead]), compat:text(r[COLS.compat])};
+    const errors = [];
+    if (!p.ref) errors.push("Falta la referencia interna.");
+    else if (seen.has(p.ref)) errors.push("Referencia interna repetida.");
+    if (!p.name) errors.push("Falta la descripción.");
+    if (!(p.price > 0)) errors.push("Precio vacío o no válido.");
+    if (!(Number.isInteger(p.stock) && p.stock >= 0)) errors.push("Stock vacío o no válido.");
+    if (errors.length){ rejected.push({line, ref:p.ref, why:errors, raw:p.compat}); return; }
+    seen.add(p.ref);
+    if (!(p.lead >= 0)) p.lead = null;
+    const c = parseCompat(p.compat);
+    p.fits = c.fits; p.pending = c.problems;
+    if (c.problems.length) review.push({line, ref:p.ref, why:c.problems, raw:p.compat, some:c.fits.length > 0});
+    if (!p.oem) warnings.push({line, ref:p.ref, why:["Sin referencia OEM: no se podrá encontrar por ese código."]});
+    products.push(p);
+  });
+  return {total:rows.length, products, review, rejected, warnings};
+}
+
+/* ---------- Lectura de .xlsx en el navegador ---------- */
+async function unzip(buf){
+  const d = new DataView(buf), bytes = new Uint8Array(buf), files = {};
+  let end = -1;
+  for (let i = buf.byteLength - 22; i >= 0 && i > buf.byteLength - 66000; i--) if (d.getUint32(i,true) === 0x06054b50){ end = i; break; }
+  if (end < 0) throw new Error("El archivo no es un .xlsx válido.");
+  let off = d.getUint32(end+16,true);
+  for (let n = d.getUint16(end+10,true); n > 0; n--){
+    const method = d.getUint16(off+10,true), size = d.getUint32(off+20,true), nl = d.getUint16(off+28,true), xl = d.getUint16(off+30,true), cl = d.getUint16(off+32,true), local = d.getUint32(off+42,true);
+    const name = new TextDecoder().decode(bytes.subarray(off+46, off+46+nl));
+    const start = local + 30 + d.getUint16(local+26,true) + d.getUint16(local+28,true);
+    const data = bytes.subarray(start, start+size);
+    files[name] = async () => {
+      if (method === 0) return new TextDecoder().decode(data);
+      if (typeof DecompressionStream === "undefined") throw new Error("Este navegador es antiguo y no puede abrir el Excel. Prueba con uno actualizado.");
+      return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text();
+    };
+    off += 46 + nl + xl + cl;
+  }
+  return files;
+}
+async function readXlsx(buf){
+  const files = await unzip(buf);
+  const xml = async n => new DOMParser().parseFromString(await files[n](), "application/xml");
+  const all = (node, tag) => Array.from(node.getElementsByTagNameNS("*", tag));
+  const cellText = node => all(node,"t").filter(t => t.parentNode.localName !== "rPh").map(t => t.textContent).join("");
+  const shared = files["xl/sharedStrings.xml"] ? all(await xml("xl/sharedStrings.xml"),"si").map(cellText) : [];
+  const sheets = Object.keys(files).filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n)).sort((a,b) => a.localeCompare(b, undefined, {numeric:true}));
+  for (const name of sheets){
+    const grid = all(await xml(name),"row").map((row, i) => {
+      const cells = [];
+      all(row,"c").forEach((c, k) => {
+        const letters = (c.getAttribute("r") || "").replace(/\d/g,"");
+        const col = letters ? [...letters].reduce((a,ch) => a*26 + ch.charCodeAt(0) - 64, 0) - 1 : k;
+        const type = c.getAttribute("t"), v = all(c,"v")[0];
+        let val = null;
+        if (type === "inlineStr") val = cellText(c);
+        else if (v) val = type === "s" ? shared[+v.textContent] : (type === "str" || type === "e") ? v.textContent : Number(v.textContent);
+        cells[col] = val;
+      });
+      return {line: +row.getAttribute("r") || i + 1, cells};
+    });
+    const h = grid.findIndex(r => r.cells.some(c => text(c) === COLS.ref));
+    if (h < 0) continue;
+    const head = Array.from(grid[h].cells, text);
+    const missing = Object.entries(COLS).filter(([k,v]) => k !== "notes" && !head.includes(v)).map(([,v]) => v);
+    if (missing.length) throw new Error("Faltan columnas: " + missing.join(", ") + ".");
+    return grid.slice(h+1).filter(r => r.cells.some(c => text(c) !== "")).map(r => {
+      const o = {__line: r.line};
+      head.forEach((k,i) => { if (k) o[k] = r.cells[i]; });
+      return o;
+    });
+  }
+  throw new Error("No encuentro la columna «" + COLS.ref + "» en ninguna hoja.");
+}
+
+/* ---------- Interfaz ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const euro = n => n.toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const code = s => norm(s).replace(/[^a-z0-9]/g,"");
+const uniq = a => [...new Set(a)].sort((x,y) => String(x).localeCompare(String(y),"es",{numeric:true}));
+
+let report = analyse(SAMPLE), lastReport = report, catalog = report.products, pendingImport = null, openRef = null, reportTitle = "Informe de la muestra cargada";
+let car = {make:"",model:"",year:"",engine:""};
+let saved = null;
+try { saved = JSON.parse(localStorage.getItem("demoCar")); } catch(e){}
+
+const allFits = () => catalog.flatMap(p => p.fits);
+const complete = () => car.make && car.model && car.year && car.engine;
+const carName = c => `${c.make} ${c.model} ${c.year} · ${c.engine}`;
+const matches = (p, c) => p.fits.some(f => f.make === c.make && f.model === c.model && +c.year >= f.from && +c.year <= f.to && f.engine === c.engine);
+
+function fill(sel, values, current, placeholder, enabled){
+  sel.innerHTML = `<option value="">${placeholder}</option>` + values.map(v => `<option>${esc(v)}</option>`).join("");
+  sel.value = current; sel.disabled = !enabled;
+}
+function selectors(){
+  const f = allFits();
+  const byMake = f.filter(x => x.make === car.make);
+  const byModel = byMake.filter(x => x.model === car.model);
+  const years = uniq(byModel.flatMap(x => Array.from({length:Math.min(x.to-x.from+1,100)}, (_,i) => String(x.from+i)))).reverse();
+  const engines = uniq(byModel.filter(x => +car.year >= x.from && +car.year <= x.to).map(x => x.engine));
+  fill($("sBrand"), uniq(f.map(x => x.make)), car.make, "Marca…", true);
+  fill($("sModel"), uniq(byMake.map(x => x.model)), car.model, "Modelo…", !!car.make);
+  fill($("sYear"), years, car.year, "Año…", !!car.model);
+  fill($("sEngine"), engines, car.engine, "Motor…", !!car.year);
+}
+function carBox(){
+  const box = $("carBox"), same = saved && complete() && carName(saved) === carName(car);
+  let html = "";
+  if (complete()) html = `<div class="mycar"><div><span class="meta">${same ? "Mi coche guardado" : "Coche elegido"}</span><b>${esc(carName(car))}</b></div><div class="row">${same ? '<button type="button" class="btn ghost" data-act="forget">Olvidar</button>' : '<button type="button" class="btn" data-act="save">Guardar mi coche</button>'}<button type="button" class="btn ghost" data-act="clear">Cambiar</button></div></div>`;
+  else if (saved) html = `<div class="mycar"><div><span class="meta">Mi coche guardado</span><b>${esc(carName(saved))}</b></div><button type="button" class="btn" data-act="use">Ver sus recambios</button></div>`;
+  box.innerHTML = html; box.hidden = !html;
+}
+function stockTag(p){
+  if (p.stock > 0) return `<span class="tag ok">${p.stock} ${p.stock === 1 ? "unidad" : "unidades"}</span>`;
+  return `<span class="tag warn">Sin stock${p.lead === null ? "" : ", llega en " + p.lead + (p.lead === 1 ? " día" : " días")}</span>`;
+}
+function fitTag(p){
+  if (complete() && matches(p, car)) return '<span class="tag ok">✓ Vale para tu coche</span>';
+  if (p.pending.length) return '<span class="tag warn">Compatibilidad por confirmar</span>';
+  if (complete()) return '<span class="tag bad">No consta para tu coche</span>';
+  return "";
+}
+function list(){
+  const q = $("q").value.trim();
+  let items, title, note = "";
+  if (q){
+    const c = code(q), words = norm(q).split(/\s+/);
+    items = catalog.filter(p => (c.length >= 3 && [p.ref,p.fab,p.oem].some(r => r && code(r).includes(c))) || words.every(w => norm(p.name + " " + p.family + " " + p.brand).includes(w)));
+    title = `${items.length} resultado${items.length === 1 ? "" : "s"} para «${q}»`;
+    if (!items.length) note = '<div class="notice warn">No hay ninguna pieza con esa referencia o nombre en la muestra.</div>';
+  } else if (complete()){
+    items = catalog.filter(p => matches(p, car));
+    title = `${items.length} recambio${items.length === 1 ? "" : "s"} para tu coche`;
+    const n = catalog.filter(p => p.pending.length && !matches(p, car)).length;
+    if (n) note = `<p class="meta">Hay ${n} producto${n === 1 ? "" : "s"} con la compatibilidad por revisar que no se muestra${n === 1 ? "" : "n"} al filtrar por coche. Se encuentra${n === 1 ? "" : "n"} por referencia o nombre.</p>`;
+    if (!items.length) note = '<div class="notice warn">No hay piezas confirmadas para este coche en la muestra.</div>' + note;
+  } else {
+    items = catalog; title = `Todo el catálogo (${items.length})`;
+  }
+  $("listTitle").textContent = title;
+  $("list").innerHTML = items.map(p => `<button type="button" class="prod" data-ref="${esc(p.ref)}"><div class="t">${esc(p.name)}</div><div class="meta">${esc(p.brand)} · Ref. ${esc(p.fab || p.ref)}${p.oem ? " · OEM " + esc(p.oem) : ""}</div><div class="foot"><span class="price">${euro(p.price)}</span><span class="row">${fitTag(p)}${stockTag(p)}</span></div></button>`).join("");
+  $("listNote").innerHTML = note;
+}
+function detail(){
+  const p = catalog.find(x => x.ref === openRef);
+  $("finder").hidden = !!p; $("detail").hidden = !p;
+  if (!p) return;
+  let verdict = "";
+  if (complete() && matches(p, car)) verdict = `<div class="notice ok"><b>✓ Compatible con tu ${esc(carName(car))}</b></div>`;
+  else if (p.pending.length) verdict = '<div class="notice warn"><b>Compatibilidad por confirmar.</b> Pregúntanos antes de comprar.</div>';
+  else if (complete()) verdict = `<div class="notice bad"><b>No consta como compatible con tu ${esc(carName(car))}.</b></div>`;
+  const delivery = p.stock > 0 ? (p.lead === null ? "Consultar" : `${p.lead} ${p.lead === 1 ? "día" : "días"}`) : (p.lead === null ? "Consultar" : `Llega en ${p.lead} ${p.lead === 1 ? "día" : "días"}`);
+  const msg = `Hola, quería saber si esta pieza vale para mi coche.\nPieza: ${p.name} (${p.brand})\nRef.: ${p.fab || p.ref}${p.oem ? " / OEM " + p.oem : ""}\nMi coche: ${complete() ? carName(car) : "(indica marca, modelo, año, motor o matrícula)"}`;
+  $("detail").innerHTML = `<p><button type="button" class="btn ghost" data-act="back">← Volver</button></p>
+  <div class="card"><h2>${esc(p.name)}</h2><div class="row"><span class="price">${euro(p.price)}</span><span class="meta">IVA incluido</span>${stockTag(p)}</div>${verdict}
+  <dl><dt>Marca</dt><dd>${esc(p.brand)}</dd><dt>Ref. fabricante</dt><dd>${esc(p.fab || "—")}</dd><dt>Ref. OEM</dt><dd>${esc(p.oem || "—")}</dd><dt>Ref. interna</dt><dd>${esc(p.ref)}</dd><dt>Familia</dt><dd>${esc(p.family || "—")}</dd><dt>Stock</dt><dd>${p.stock}</dd><dt>Entrega</dt><dd>${delivery}</dd></dl>
+  <h3>Vehículos compatibles</h3>${p.fits.length ? `<div class="scroll"><table><thead><tr><th>Vehículo</th><th>Años</th><th>Motor</th></tr></thead><tbody>${p.fits.map(f => `<tr><td>${esc(f.make + " " + f.model + (f.gen ? " " + f.gen : ""))}</td><td>${f.from}–${f.to}</td><td>${esc(f.engine)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="meta">Todavía no hay vehículos confirmados para esta pieza.</p>'}
+  <p><button type="button" class="btn accent" data-act="ask">¿Le vale a mi coche?</button></p>
+  <div id="ask" hidden><label for="msg">Mensaje preparado para WhatsApp (en la tienda real irá a vuestro número)</label><textarea id="msg" rows="6">${esc(msg)}</textarea><div class="row"><a class="btn" id="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Abrir WhatsApp</a><button type="button" class="btn ghost" data-act="copy">Copiar mensaje</button><span class="meta" id="copied" role="status"></span></div></div></div>`;
+  $("msg").addEventListener("input", e => { $("wa").href = "https://wa.me/?text=" + encodeURIComponent(e.target.value); });
+}
+function changes(next){
+  const old = new Map(catalog.map(p => [p.ref, p])), out = [];
+  for (const p of next){
+    const o = old.get(p.ref);
+    if (!o){ out.push([p.ref, "Producto nuevo"]); continue; }
+    const d = [];
+    if (o.price !== p.price) d.push(`precio ${euro(o.price)} → ${euro(p.price)}`);
+    if (o.stock !== p.stock) d.push(`stock ${o.stock} → ${p.stock}`);
+    if (o.lead !== p.lead) d.push(`plazo ${o.lead ?? "—"} → ${p.lead ?? "—"} días`);
+    if (o.compat !== p.compat) d.push("compatibilidades modificadas");
+    if (["name","brand","fab","oem","family"].some(k => o[k] !== p[k])) d.push("datos de la ficha modificados");
+    if (d.length) out.push([p.ref, d.join(", ")]);
+    old.delete(p.ref);
+  }
+  const kept = new Set(next.map(p => p.ref));
+  const absent = catalog.filter(p => !kept.has(p.ref));
+  return {out, absent};
+}
+function drawReport(){
+  const r = report;
+  const clean = r.products.length - r.review.length;
+  const issue = (x, cls, label) => `<div class="issue ${cls}"><b>Fila ${x.line} · ${esc(x.ref || "sin referencia")}</b> — ${label}<br>${x.why.map(esc).join(" ")}${x.raw ? `<code>${esc(x.raw)}</code>` : ""}</div>`;
+  let html = `<h2>${pendingImport ? "Revisión antes de aplicar" : reportTitle}</h2><p class="meta">${r.total} filas leídas</p>
+  <div class="stats"><div class="stat ok"><b>${clean}</b>correctas</div><div class="stat warn"><b>${r.review.length}</b>para revisar</div><div class="stat bad"><b>${r.rejected.length}</b>rechazadas</div></div>`;
+  if (r.review.length) html += "<h3>Para revisar (el producto se publica y se puede vender)</h3>" + r.review.map(x => issue(x, "", x.some ? "se publican solo los vehículos válidos" : "no se muestra como compatible con ningún coche")).join("");
+  if (r.rejected.length) html += "<h3>Rechazadas (no se importan)</h3>" + r.rejected.map(x => issue(x, "err", "no se importa")).join("");
+  if (r.warnings.length) html += "<h3>Avisos</h3>" + r.warnings.map(x => issue(x, "", "aviso")).join("");
+  if (pendingImport){
+    const c = changes(r.products);
+    html += `<h3>Cambios respecto al catálogo actual (${c.out.length})</h3>` + (c.out.length ? `<div class="scroll"><table><tbody>${c.out.slice(0,200).map(([a,b]) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join("")}</tbody></table></div>` : '<p class="meta">Ninguno.</p>');
+    if (c.absent.length) html += `<p class="meta">${c.absent.length} producto(s) del catálogo actual no están entre los importables de este archivo; se conservan sin cambios.</p>`;
+    html += `<p class="row"><button type="button" class="btn" data-act="apply" ${r.products.length ? "" : "disabled"}>Aplicar</button><button type="button" class="btn ghost" data-act="cancel">Cancelar</button></p>`;
+  }
+  $("report").innerHTML = html;
+}
+function shop(){ selectors(); carBox(); list(); detail(); }
+function tab(name){
+  $("shop").hidden = name !== "shop"; $("import").hidden = name !== "import";
+  $("tabShop").setAttribute("aria-current", name === "shop"); $("tabImport").setAttribute("aria-current", name === "import");
+}
+
+$("tabShop").onclick = () => { openRef = null; tab("shop"); shop(); };
+$("tabImport").onclick = () => { tab("import"); drawReport(); };
+[["sBrand","make",["model","year","engine"]],["sModel","model",["year","engine"]],["sYear","year",["engine"]],["sEngine","engine",[]]].forEach(([id,key,reset]) => {
+  $(id).onchange = e => { car[key] = e.target.value; reset.forEach(k => car[k] = ""); if (e.target.value) $("q").value = ""; shop(); };
+});
+$("q").oninput = list;
+$("file").onchange = async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  $("fileMsg").innerHTML = "";
+  try {
+    const rows = await readXlsx(await f.arrayBuffer());
+    pendingImport = analyse(rows); report = pendingImport;
+  } catch(err){
+    pendingImport = null;
+    $("fileMsg").innerHTML = `<div class="notice bad">No se ha podido leer el archivo. ${esc(err.message)} No se ha cambiado nada.</div>`;
+  }
+  e.target.value = ""; drawReport();
+};
+let before = null;
+document.addEventListener("click", e => {
+  const prod = e.target.closest("[data-ref]");
+  if (prod){ before = window.scrollY; openRef = prod.dataset.ref; detail(); window.scrollTo(0,0); return; }
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const act = b.dataset.act;
+  if (act === "back"){ openRef = null; shop(); window.scrollTo(0, before || 0); }
+  if (act === "save"){ saved = {...car}; try { localStorage.setItem("demoCar", JSON.stringify(saved)); } catch(x){} carBox(); }
+  if (act === "forget"){ saved = null; try { localStorage.removeItem("demoCar"); } catch(x){} carBox(); }
+  if (act === "clear"){ car = {make:"",model:"",year:"",engine:""}; shop(); }
+  if (act === "use"){ car = {...saved}; $("q").value = ""; shop(); }
+  if (act === "ask") $("ask").hidden = false;
+  if (act === "copy"){
+    const t = $("msg");
+    const fail = () => { t.select(); $("copied").textContent = "Selecciona y copia el texto."; };
+    try { navigator.clipboard.writeText(t.value).then(() => $("copied").textContent = "Copiado.", fail); } catch(x){ fail(); }
+  }
+  if (act === "apply"){
+    const next = new Map(catalog.map(p => [p.ref, p]));
+    pendingImport.products.forEach(p => next.set(p.ref, p));
+    catalog = [...next.values()];
+    lastReport = report; reportTitle = "Informe de la última importación";
+    pendingImport = null; car = {make:"",model:"",year:"",engine:""};
+    drawReport();
+    $("fileMsg").innerHTML = '<div class="notice ok">Catálogo actualizado. Compruébalo en la pestaña «Tienda».</div>';
+  }
+  if (act === "cancel"){ pendingImport = null; report = lastReport; $("fileMsg").innerHTML = ""; drawReport(); }
+});
+shop(); drawReport();
+</script>
+</body>
+</html>
